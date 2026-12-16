@@ -62,6 +62,12 @@ use TeX::Utils::LibXML;
 my $PUBS;
 my $BUILDER;
 
+my %IS_BOOK = ( book       => 1,
+                collection => 1,
+                memoirs    => 1,
+                monograph  => 1,
+    );
+
 use constant ALI_NS => 'http://www.niso.org/schemas/ali/1.0/';
 
 my %MONTH_TO_INT = (January   =>  1,
@@ -148,7 +154,7 @@ sub find_gentag_file {
                                                        pii      => $pii });
             }
         }
-    } elsif ($type eq 'book') {
+    } elsif ($IS_BOOK{$type}) {
         my $book = find_unique_node($dom, q{/book});
 
         my $book_meta = find_unique_node($dom, q{/book/book-meta});
@@ -302,7 +308,7 @@ sub do_add_ams_metadata {
 
             $old_front->replaceNode($new_front);
         };
-    } elsif ($doctype eq 'collection' || $doctype eq 'monograph' || $doctype eq 'memoirs') {
+    } elsif ($IS_BOOK{$doctype}) {
         eval {
             my $old_meta = find_unique_node($dom, '/book/book-meta');
 
@@ -800,7 +806,7 @@ sub add_self_uris {
         my $pii = $gentag->get_pii();
 
         $pdf_uri = caturl($uri, "$pii.pdf");
-    } elsif ($doctype eq 'monograph' || $doctype eq 'memoirs') {
+    } elsif ($IS_BOOK{$doctype}) {
         my $volume = $gentag->get_volume();
 
         if ($doctype eq 'memoirs') {
