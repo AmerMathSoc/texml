@@ -240,10 +240,10 @@ sub do_add_ams_metadata {
     $tex->print_ln();
     $tex->print_nl("%% Loading AMS metadata");
 
-    my $gentag_file = $tex->get_output_file_name() =~ s{\.xml}{-gentag.xml}r;
+    my $gentag_file = eval { find_gentag_file($dom) };
 
     if (! -e $gentag_file) {
-        $gentag_file = eval { find_gentag_file($dom) };
+        $gentag_file = $tex->get_output_file_name() =~ s{\.xml}{-gentag.xml}r;
 
         if ($@) {
             $tex->print_err("%% FAILED: $@");
@@ -302,7 +302,7 @@ sub do_add_ams_metadata {
 
             $old_front->replaceNode($new_front);
         };
-    } elsif ($doctype eq 'monograph' || $doctype eq 'memoirs') {
+    } elsif ($doctype eq 'collection' || $doctype eq 'monograph' || $doctype eq 'memoirs') {
         eval {
             my $old_meta = find_unique_node($dom, '/book/book-meta');
 
