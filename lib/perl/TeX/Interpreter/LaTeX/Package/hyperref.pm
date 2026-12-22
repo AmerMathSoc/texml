@@ -37,6 +37,8 @@ use TeX::Node::Extension::UnicodeStringNode qw(:factories);
 
 use TeX::Utils::Misc qw(nonempty);
 
+my sub do_check_hypertargets;
+
 sub install {
     my $class = shift;
 
@@ -46,7 +48,37 @@ sub install {
 
     $tex->define_csname('TeXML@NormalizeURL' => \&do_normalize_url);
 
+    $tex->add_output_hook(\&do_check_hypertargets);
+
     $tex->read_package_data();
+
+    return;
+}
+
+sub do_check_hypertargets {
+    my $xml = shift;
+
+    my $tex = $xml->get_tex_engine();
+
+    my $handle = $tex->get_output_handle();
+
+    my $body = $handle->get_dom();
+
+    $tex->print_nl("Checking \\hyperlink's");
+
+    my @xrefs = $body->findnodes(qq{descendant::xref[attribute::ref-type='text']});
+
+    for my $xref (@xrefs) {
+        my $rid = $xref->getAttribute('rid');
+
+        my ($target) = $body->findnodes(qq{descendant::target[attribute::id='$rid']});
+
+        if (! defined $target) {
+            $tex->print_err("Can't find hyperlink target '$rid'");
+
+            $tex->error();
+        }
+    }
 
     return;
 }
