@@ -248,7 +248,7 @@ sub do_add_ams_metadata {
 
     my $gentag_file = eval { find_gentag_file($dom) };
 
-    if (! -e $gentag_file) {
+    if (empty($gentag_file) || ! -e $gentag_file) {
         $gentag_file = $tex->get_output_file_name() =~ s{\.xml}{-gentag.xml}r;
 
         if ($@) {
